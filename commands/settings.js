@@ -15,7 +15,7 @@ const {
 function infoEmbed(text) {
   return new EmbedBuilder()
     .setColor(config.colors.mute)
-    .setDescription([config.divider, '-# Настройки', '', text, config.divider].join('\n'));
+    .setDescription(['## Настройки', '', text].join('\n'));
 }
 
 module.exports = {

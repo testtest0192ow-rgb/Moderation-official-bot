@@ -25,12 +25,11 @@ module.exports = {
       });
     }
 
-    const lines = [config.divider, `-# Заметки — ${notes.length}`, ''];
+    const lines = [`## Заметки — ${notes.length}`, ''];
     for (const note of notes) {
-      lines.push(`${discordTimestamp(note.createdAt, 'd')} · <@${note.moderatorId}>`);
-      lines.push(`  ${note.reason}`);
+      lines.push(`**${discordTimestamp(note.createdAt, 'd')}** · <@${note.moderatorId}>`);
+      lines.push(`> ${note.reason}`);
     }
-    lines.push(config.divider);
 
     const embed = new EmbedBuilder()
       .setColor(config.colors.note)

@@ -19,16 +19,15 @@ module.exports = {
     const history = await getHistory(interaction.guild.id, target.id, { perPage: 1000, page: 0 });
     const activeCount = history.filter((i) => i.active).length;
 
-    const lines = [config.divider, '-# Информация о пользователе', ''];
-    lines.push(`Пользователь: ${target}`);
-    lines.push(`ID: ${target.id}`);
-    lines.push(`Аккаунт создан: ${discordTimestamp(target.createdAt, 'D')}`);
+    const lines = ['## Информация о пользователе', ''];
+    lines.push(`Пользователь — ${target}`);
+    lines.push(`ID — ${target.id}`);
+    lines.push(`Аккаунт создан — ${discordTimestamp(target.createdAt, 'D')}`);
     if (member) {
-      lines.push(`На сервере с: ${discordTimestamp(member.joinedAt, 'D')}`);
-      lines.push(`Роли: ${member.roles.cache.size - 1}`);
+      lines.push(`На сервере с — ${discordTimestamp(member.joinedAt, 'D')}`);
+      lines.push(`Роли — ${member.roles.cache.size - 1}`);
     }
-    lines.push(`Всего наказаний: ${history.length} (активных: ${activeCount})`);
-    lines.push(config.divider);
+    lines.push(`Всего наказаний — ${history.length} (активных: ${activeCount})`);
 
     const embed = new EmbedBuilder()
       .setColor(config.colors.mute)

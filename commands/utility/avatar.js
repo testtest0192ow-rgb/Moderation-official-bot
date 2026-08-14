@@ -15,7 +15,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(config.colors.mute)
-      .setDescription([config.divider, `-# Аватар ${target.username}`, config.divider].join('\n'))
+      .setDescription(`## Аватар ${target.username}`)
       .setImage(target.displayAvatarURL({ size: 1024 }));
 
     return interaction.reply({ embeds: [embed] });

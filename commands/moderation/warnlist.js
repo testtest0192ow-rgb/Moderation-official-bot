@@ -26,12 +26,11 @@ module.exports = {
       });
     }
 
-    const lines = [config.divider, `-# Предупреждения — ${warns.length}`, ''];
+    const lines = [`## Предупреждения — ${warns.length}`, ''];
     for (const warn of warns) {
-      lines.push(`ID: ${warn.infractionId} · ${discordTimestamp(warn.createdAt, 'd')}`);
-      lines.push(`  Причина: ${warn.reason}`);
+      lines.push(`**ID: ${warn.infractionId}** · ${discordTimestamp(warn.createdAt, 'd')}`);
+      lines.push(`> ${warn.reason}`);
     }
-    lines.push(config.divider);
 
     const embed = new EmbedBuilder()
       .setColor(config.colors.warn)

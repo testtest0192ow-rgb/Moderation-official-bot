@@ -11,7 +11,7 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor(config.colors.mute)
       .setDescription(
-        [config.divider, '-# Участник покинул сервер', '', `Пользователь: ${member.user.tag} (${member.id})`, config.divider].join('\n')
+        ['## Участник покинул сервер', '', `Пользователь — ${member.user.tag} (${member.id})`].join('\n')
       );
 
     await logAction(member.guild, embed);

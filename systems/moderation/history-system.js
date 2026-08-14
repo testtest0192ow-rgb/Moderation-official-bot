@@ -21,18 +21,16 @@ async function renderHistoryPage({ guildId, userId, type, page }) {
     return { embed: null, hasNext: false };
   }
 
-  const lines = [config.divider, `-# История наказаний — страница ${page + 1}`, ''];
+  const lines = [`## История наказаний — страница ${page + 1}`, ''];
 
   for (const item of items) {
     const label = config.labels[item.type] ?? item.type;
     const status = item.active ? 'активно' : 'снято';
     lines.push(
-      `${label} · ${discordTimestamp(item.createdAt, 'd')} · ${status} · ID: ${item.infractionId}`
+      `**${label}** · ${discordTimestamp(item.createdAt, 'd')} · ${status} · ID: ${item.infractionId}`
     );
-    lines.push(`  Причина: ${item.reason}`);
+    lines.push(`> ${item.reason}`);
   }
-
-  lines.push(config.divider);
 
   const embed = new EmbedBuilder()
     .setColor(config.colors.mute)

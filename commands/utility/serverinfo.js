@@ -13,15 +13,14 @@ module.exports = {
     const guild = interaction.guild;
     await guild.members.fetch(); // актуальный count
 
-    const lines = [config.divider, '-# Информация о сервере', ''];
-    lines.push(`Название: ${guild.name}`);
-    lines.push(`Владелец: <@${guild.ownerId}>`);
-    lines.push(`Создан: ${discordTimestamp(guild.createdAt, 'D')}`);
-    lines.push(`Участников: ${guild.memberCount}`);
-    lines.push(`Ролей: ${guild.roles.cache.size}`);
-    lines.push(`Каналов: ${guild.channels.cache.size}`);
-    lines.push(`Уровень буста: ${guild.premiumTier} (${guild.premiumSubscriptionCount ?? 0} бустов)`);
-    lines.push(config.divider);
+    const lines = ['## Информация о сервере', ''];
+    lines.push(`Название — ${guild.name}`);
+    lines.push(`Владелец — <@${guild.ownerId}>`);
+    lines.push(`Создан — ${discordTimestamp(guild.createdAt, 'D')}`);
+    lines.push(`Участников — ${guild.memberCount}`);
+    lines.push(`Ролей — ${guild.roles.cache.size}`);
+    lines.push(`Каналов — ${guild.channels.cache.size}`);
+    lines.push(`Уровень буста — ${guild.premiumTier} (${guild.premiumSubscriptionCount ?? 0} бустов)`);
 
     const embed = new EmbedBuilder()
       .setColor(config.colors.mute)

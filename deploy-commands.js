@@ -29,22 +29,20 @@ function collectCommands(dir) {
 
 async function main() {
   const commands = collectCommands(path.join(__dirname, 'commands'));
-  const rest = new REST().setToken(process.env.DISCORD_TOKEN);
+  const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
 
   console.log(`[deploy] Регистрирую ${commands.length} команд...`);
 
-  // GUILD_ID задан — регистрируем только на одном сервере (мгновенно, для разработки).
-  // GUILD_ID не задан — регистрируем глобально (до часа на применение).
-  const route = process.env.GUILD_ID
-    ? Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID)
-    : Routes.applicationCommands(process.env.CLIENT_ID);
+  // ВСЕГДА глобальная регистрация — на всех серверах
+  const route = Routes.applicationCommands(process.env.CLIENT_ID);
 
   await rest.put(route, { body: commands });
 
-  console.log('[deploy] Готово.');
+  console.log(`[deploy] ✅ Готово! ${commands.length} команд зарегистрированы глобально.`);
+  console.log('[deploy] ⏳ Команды появятся на всех серверах в течение 1 часа.');
 }
 
 main().catch((err) => {
-  console.error('[deploy] Ошибка регистрации команд:', err);
+  console.error('[deploy] ❌ Ошибка регистрации команд:', err);
   process.exit(1);
 });

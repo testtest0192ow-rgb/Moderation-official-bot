@@ -1,40 +1,26 @@
 'use strict';
 
-const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
-const config = require('../config/moderation');
-const { getSettings } = require('../database/settings');
+const {
+  SlashCommandBuilder,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+  ActionRowBuilder,
+  MessageFlags,
+} = require('discord.js');
 const { buildErrorEmbed } = require('../systems/moderation/embed-builder');
-
-const COOLDOWN_MS = 60_000;
-const lastReportAt = new Map(); // userId -> timestamp, сбрасывается при рестарте — не критично для антиспама жалоб
-
-function successEmbed(text) {
-  return new EmbedBuilder()
-    .setColor(config.colors.mute)
-    .setDescription(['## Готово', '', text].join('\n'));
-}
+const { getSettings } = require('../database/settings');
+const { secondsLeft } = require('../systems/report-cooldown');
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('report')
     .setDescription('Пожаловаться модераторам на пользователя')
     .addUserOption((opt) =>
-      opt.setName('пользователь').setDescription('На кого жалоба').setRequired(true))
-    .addStringOption((opt) =>
-      opt.setName('причина').setDescription('Почему подаёте жалобу').setMaxLength(500).setRequired(true)),
+      opt.setName('пользователь').setDescription('На кого жалоба').setRequired(true)),
 
   async execute(interaction) {
     const target = interaction.options.getUser('пользователь');
-    const reason = interaction.options.getString('причина');
-
-    const lastAt = lastReportAt.get(interaction.user.id);
-    if (lastAt && Date.now() - lastAt < COOLDOWN_MS) {
-      const secondsLeft = Math.ceil((COOLDOWN_MS - (Date.now() - lastAt)) / 1000);
-      return interaction.reply({
-        embeds: [buildErrorEmbed(`Подожди ${secondsLeft}с перед следующей жалобой — чтобы не заваливать модераторов спамом.`)],
-        flags: MessageFlags.Ephemeral,
-      });
-    }
 
     if (target.id === interaction.user.id) {
       return interaction.reply({
@@ -50,10 +36,16 @@ module.exports = {
       });
     }
 
-    const settings = await getSettings(interaction.guild.id);
-    const channelId = settings.reportChannelId ?? settings.logChannelId;
+    const wait = secondsLeft(interaction.user.id);
+    if (wait > 0) {
+      return interaction.reply({
+        embeds: [buildErrorEmbed(`Подожди ${wait}с перед следующей жалобой — чтобы не заваливать модераторов спамом.`)],
+        flags: MessageFlags.Ephemeral,
+      });
+    }
 
-    if (!channelId) {
+    const settings = await getSettings(interaction.guild.id);
+    if (!settings.reportChannelId && !settings.logChannelId) {
       return interaction.reply({
         embeds: [
           buildErrorEmbed(
@@ -64,32 +56,32 @@ module.exports = {
       });
     }
 
-    const channel = await interaction.guild.channels.fetch(channelId).catch(() => null);
-    if (!channel || !channel.isTextBased()) {
-      return interaction.reply({
-        embeds: [buildErrorEmbed('Канал для жалоб настроен некорректно — сообщи об этом администратору.')],
-        flags: MessageFlags.Ephemeral,
-      });
-    }
+    // customId несёт ID цели жалобы — модалка сама по себе не хранит контекст команды
+    const modal = new ModalBuilder()
+      .setCustomId(`report_modal_${target.id}`)
+      .setTitle(`Жалоба на ${target.username}`.slice(0, 45));
 
-    const reportEmbed = new EmbedBuilder()
-      .setColor(config.colors.warn)
-      .setDescription(
-        [
-          '## Новая жалоба',
-          '',
-          `Автор — ${interaction.user} (${interaction.user.id})`,
-          `На кого — ${target} (${target.id})`,
-          `Причина — ${reason}`,
-        ].join('\n')
-      );
+    const whatInput = new TextInputBuilder()
+      .setCustomId('what')
+      .setLabel('Что произошло')
+      .setStyle(TextInputStyle.Paragraph)
+      .setPlaceholder('Опиши ситуацию максимально подробно')
+      .setMaxLength(1000)
+      .setRequired(true);
 
-    await channel.send({ embeds: [reportEmbed] }).catch(() => null);
-    lastReportAt.set(interaction.user.id, Date.now());
+    const whenInput = new TextInputBuilder()
+      .setCustomId('when')
+      .setLabel('Когда произошло (время + часовой пояс)')
+      .setStyle(TextInputStyle.Short)
+      .setPlaceholder('Например: 14:30 МСК')
+      .setMaxLength(100)
+      .setRequired(true);
 
-    return interaction.reply({
-      embeds: [successEmbed('Жалоба отправлена модераторам. Спасибо!')],
-      flags: MessageFlags.Ephemeral,
-    });
+    modal.addComponents(
+      new ActionRowBuilder().addComponents(whatInput),
+      new ActionRowBuilder().addComponents(whenInput)
+    );
+
+    await interaction.showModal(modal);
   },
 };

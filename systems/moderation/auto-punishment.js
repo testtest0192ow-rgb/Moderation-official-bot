@@ -25,7 +25,7 @@ async function applyAutoPunishment({ guild, member, strikesCount, moderatorId })
   const step = config.autoPunishment.steps.find((s) => s.strikes === strikesCount);
   if (!step) return null;
 
-  const reason = `Авто-наказание: ${strikesCount} предупреждени${strikesCount === 1 ? 'е' : 'я'}`;
+  const reason = `Авто-эскалация (${strikesCount} предупреждени${strikesCount === 1 ? 'е' : 'я'})`;
 
   if (step.action === 'warnRole') {
     // Если с прошлого шага уже висит временная роль (например, 4ч из шага 1) —

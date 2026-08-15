@@ -2,10 +2,10 @@
   "name": "moderation-bot",
   "version": "1.0.0",
   "description": "Discord-бот модерации — мут, варн, бан, история наказаний и анти-обход",
-  "main": "src/index.js",
+  "main": "index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "deploy": "node src/deploy-commands.js"
+    "start": "node index.js",
+    "deploy": "node deploy-commands.js"
   },
   "dependencies": {
     "discord.js": "^14.16.3",

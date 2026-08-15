@@ -109,7 +109,7 @@ module.exports = {
         action: appliedStep.action,
         user: target,
         moderator: interaction.client.user,
-        reason: `Авто-наказание за ${activeWarns.length} предупреждени${activeWarns.length === 1 ? 'е' : 'я'}`,
+        reason: `Авто-эскалация (${activeWarns.length} предупреждени${activeWarns.length === 1 ? 'е' : 'я'})`,
         duration: appliedStep.duration,
       });
       await interaction.followUp({ embeds: [autoEmbed] });

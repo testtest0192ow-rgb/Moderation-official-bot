@@ -11,7 +11,11 @@ const componentHandlers = [
   require('../interactions/moderation/confirm/quick-undo'),
   require('../interactions/moderation/history/page'),
   require('../interactions/moderation/history/menu'),
+  require('../interactions/report/status'),
 ];
+
+// Обработчики отправленных модальных окон (форм), тоже по префиксу customId.
+const modalHandlers = [require('../interactions/report/modal-submit')];
 
 module.exports = {
   name: 'interactionCreate',
@@ -30,6 +34,13 @@ module.exports = {
         const handler = componentHandlers.find((h) =>
           interaction.customId.startsWith(h.customId)
         );
+        if (!handler) return;
+        return handler.execute(interaction);
+      }
+
+      // Отправленные модальные окна (например форма /report)
+      if (interaction.isModalSubmit()) {
+        const handler = modalHandlers.find((h) => interaction.customId.startsWith(h.customId));
         if (!handler) return;
         return handler.execute(interaction);
       }

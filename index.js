@@ -4,9 +4,9 @@ require('dotenv').config();
 
 const fs = require('fs');
 const path = require('path');
+const express = require('express');
 const { Client, GatewayIntentBits, Collection, Partials } = require('discord.js');
 const { registerErrorHandlers } = require('./systems/moderation/error-handler');
-const { startKeepAliveServer } = require('./keep-alive');
 
 const client = new Client({
   intents: [
@@ -72,10 +72,11 @@ loadEvents(path.join(__dirname, 'events'));
 
 registerErrorHandlers(client);
 
-// Запускаем keep-alive сервер и добавляем health-эндпоинт
-const app = startKeepAliveServer();
+// HTTP сервер для UptimeRobot
+const app = express();
+const port = process.env.PORT || 10000;
 
-// Health-check эндпоинт для UptimeRobot
+// Корневой эндпоинт для UptimeRobot
 app.get('/', (req, res) => {
   res.status(200).json({
     status: 'online',
@@ -89,7 +90,7 @@ app.get('/', (req, res) => {
   });
 });
 
-// Дополнительный эндпоинт для детальной проверки
+// Health-check эндпоинт
 app.get('/health', (req, res) => {
   const isReady = client.isReady();
   const status = isReady ? 200 : 503;
@@ -105,6 +106,10 @@ app.get('/health', (req, res) => {
     },
     timestamp: new Date().toISOString()
   });
+});
+
+app.listen(port, () => {
+  console.log(`[keep-alive] HTTP-сервер запущен на порту ${port}`);
 });
 
 client.login(process.env.DISCORD_TOKEN);

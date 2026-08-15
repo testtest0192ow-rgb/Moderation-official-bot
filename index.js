@@ -4,9 +4,9 @@ require('dotenv').config();
 
 const fs = require('fs');
 const path = require('path');
-const express = require('express');
 const { Client, GatewayIntentBits, Collection, Partials } = require('discord.js');
 const { registerErrorHandlers } = require('./systems/moderation/error-handler');
+const { startKeepAliveServer } = require('./keep-alive');
 
 const client = new Client({
   intents: [
@@ -71,45 +71,6 @@ loadCommands(path.join(__dirname, 'commands'));
 loadEvents(path.join(__dirname, 'events'));
 
 registerErrorHandlers(client);
-
-// HTTP сервер для UptimeRobot
-const app = express();
-const port = process.env.PORT || 10000;
-
-// Корневой эндпоинт для UptimeRobot
-app.get('/', (req, res) => {
-  res.status(200).json({
-    status: 'online',
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
-    bot: {
-      ready: client.isReady(),
-      user: client.user?.tag || null,
-      guilds: client.guilds.cache.size || 0
-    }
-  });
-});
-
-// Health-check эндпоинт
-app.get('/health', (req, res) => {
-  const isReady = client.isReady();
-  const status = isReady ? 200 : 503;
-  
-  res.status(status).json({
-    status: isReady ? 'healthy' : 'unhealthy',
-    uptime: process.uptime(),
-    bot: {
-      ready: isReady,
-      user: client.user?.tag || null,
-      guilds: client.guilds.cache.size || 0,
-      ping: client.ws.ping || null
-    },
-    timestamp: new Date().toISOString()
-  });
-});
-
-app.listen(port, () => {
-  console.log(`[keep-alive] HTTP-сервер запущен на порту ${port}`);
-});
+startKeepAliveServer();
 
 client.login(process.env.DISCORD_TOKEN);

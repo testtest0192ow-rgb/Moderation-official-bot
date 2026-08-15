@@ -13,9 +13,9 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildVoiceStates,
-    GatewayIntentBits.GuildBans, // устарело в новых версиях discord.js — см. примечание в README
+    GatewayIntentBits.GuildBans,
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent, // нужен антилинку — читает текст сообщений на скам-ссылки
+    GatewayIntentBits.MessageContent,
   ],
   partials: [Partials.GuildMember, Partials.User],
 });
@@ -71,6 +71,40 @@ loadCommands(path.join(__dirname, 'commands'));
 loadEvents(path.join(__dirname, 'events'));
 
 registerErrorHandlers(client);
-startKeepAliveServer();
+
+// Запускаем keep-alive сервер и добавляем health-эндпоинт
+const app = startKeepAliveServer();
+
+// Health-check эндпоинт для UptimeRobot
+app.get('/', (req, res) => {
+  res.status(200).json({
+    status: 'online',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+    bot: {
+      ready: client.isReady(),
+      user: client.user?.tag || null,
+      guilds: client.guilds.cache.size || 0
+    }
+  });
+});
+
+// Дополнительный эндпоинт для детальной проверки
+app.get('/health', (req, res) => {
+  const isReady = client.isReady();
+  const status = isReady ? 200 : 503;
+  
+  res.status(status).json({
+    status: isReady ? 'healthy' : 'unhealthy',
+    uptime: process.uptime(),
+    bot: {
+      ready: isReady,
+      user: client.user?.tag || null,
+      guilds: client.guilds.cache.size || 0,
+      ping: client.ws.ping || null
+    },
+    timestamp: new Date().toISOString()
+  });
+});
 
 client.login(process.env.DISCORD_TOKEN);

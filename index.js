@@ -13,9 +13,9 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildVoiceStates,
-    GatewayIntentBits.GuildBans,
+    GatewayIntentBits.GuildBans, // устарело в новых версиях discord.js — см. примечание в README
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent,
+    GatewayIntentBits.MessageContent, // нужен антилинку — читает текст сообщений на скам-ссылки
   ],
   partials: [Partials.GuildMember, Partials.User],
 });

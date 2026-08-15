@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { checkBotPermissions } = require('../../systems/moderation/permissions');
 const { logAction } = require('../../systems/moderation/logger');
@@ -20,11 +20,18 @@ module.exports = {
     const target = interaction.options.getUser('пользователь');
     const role = interaction.options.getRole('роль');
 
+    if (role.managed) {
+      return interaction.reply({
+        embeds: [buildErrorEmbed('Эта роль управляется интеграцией (бот/буст) — снять вручную нельзя.')],
+        flags: MessageFlags.Ephemeral,
+      });
+    }
+
     const perms = checkBotPermissions(interaction.guild, 'role');
     if (!perms.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У бота недостаточно прав для управления ролями.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -32,7 +39,7 @@ module.exports = {
     if (role.position >= botMember.roles.highest.position) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Роль бота ниже снимаемой роли — переставь роль бота выше.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -42,7 +49,7 @@ module.exports = {
     ) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Нельзя снять роль выше или равную своей.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -50,14 +57,14 @@ module.exports = {
     if (!targetMember) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Пользователь не найден на сервере.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
     if (!targetMember.roles.cache.has(role.id)) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У пользователя нет этой роли.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -67,7 +74,7 @@ module.exports = {
       console.error('[role-remove] Ошибка:', err);
       return interaction.reply({
         embeds: [buildErrorEmbed('Не удалось снять роль — ошибка Discord API.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 

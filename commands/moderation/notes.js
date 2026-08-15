@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, MessageFlags } = require('discord.js');
 const config = require('../../config/moderation');
 const { buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { getNotes } = require('../../database/moderation/infractions');
@@ -21,7 +21,7 @@ module.exports = {
     if (!notes.length) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Заметок по этому пользователю нет.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -35,6 +35,6 @@ module.exports = {
       .setColor(config.colors.note)
       .setDescription(lines.join('\n'));
 
-    return interaction.reply({ embeds: [embed], ephemeral: true });
+    return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
   },
 };

@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { logAction } = require('../../systems/moderation/logger');
 
@@ -18,7 +18,7 @@ module.exports = {
     if (!current?.deny.has(PermissionFlagsBits.SendMessages)) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Этот канал не заблокирован.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -32,7 +32,7 @@ module.exports = {
       console.error('[unlock] Ошибка:', err);
       return interaction.reply({
         embeds: [buildErrorEmbed('Не удалось разблокировать канал — ошибка Discord API.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 

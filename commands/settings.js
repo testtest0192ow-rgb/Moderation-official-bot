@@ -1,12 +1,12 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags, EmbedBuilder } = require('discord.js');
 const { buildErrorEmbed } = require('../systems/moderation/embed-builder');
 const config = require('../config/moderation');
-const { EmbedBuilder } = require('discord.js');
 const {
   getSettings,
   setLogChannel,
+  setReportChannel,
   addImmunityRole,
   removeImmunityRole,
   Settings,
@@ -31,6 +31,18 @@ module.exports = {
           opt
             .setName('канал')
             .setDescription('Канал для логов')
+            .addChannelTypes(ChannelType.GuildText)
+            .setRequired(true)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('reportchannel')
+        .setDescription('Задать канал для приёма жалоб (/report)')
+        .addChannelOption((opt) =>
+          opt
+            .setName('канал')
+            .setDescription('Канал для жалоб')
             .addChannelTypes(ChannelType.GuildText)
             .setRequired(true)
         )
@@ -65,19 +77,25 @@ module.exports = {
     if (sub === 'logchannel') {
       const channel = interaction.options.getChannel('канал');
       await setLogChannel(interaction.guild.id, channel.id);
-      return interaction.reply({ embeds: [infoEmbed(`Лог-канал установлен: ${channel}`)], ephemeral: true });
+      return interaction.reply({ embeds: [infoEmbed(`Лог-канал установлен: ${channel}`)], flags: MessageFlags.Ephemeral });
+    }
+
+    if (sub === 'reportchannel') {
+      const channel = interaction.options.getChannel('канал');
+      await setReportChannel(interaction.guild.id, channel.id);
+      return interaction.reply({ embeds: [infoEmbed(`Канал для жалоб установлен: ${channel}`)], flags: MessageFlags.Ephemeral });
     }
 
     if (sub === 'immunity-add') {
       const role = interaction.options.getRole('роль');
       await addImmunityRole(interaction.guild.id, role.id);
-      return interaction.reply({ embeds: [infoEmbed(`Роль ${role} добавлена в иммунитет`)], ephemeral: true });
+      return interaction.reply({ embeds: [infoEmbed(`Роль ${role} добавлена в иммунитет`)], flags: MessageFlags.Ephemeral });
     }
 
     if (sub === 'immunity-remove') {
       const role = interaction.options.getRole('роль');
       await removeImmunityRole(interaction.guild.id, role.id);
-      return interaction.reply({ embeds: [infoEmbed(`Роль ${role} убрана из иммунитета`)], ephemeral: true });
+      return interaction.reply({ embeds: [infoEmbed(`Роль ${role} убрана из иммунитета`)], flags: MessageFlags.Ephemeral });
     }
 
     if (sub === 'dm') {
@@ -89,7 +107,7 @@ module.exports = {
       );
       return interaction.reply({
         embeds: [infoEmbed(`DM-уведомления ${enabled ? 'включены' : 'выключены'}`)],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -97,6 +115,7 @@ module.exports = {
       const settings = await getSettings(interaction.guild.id);
       const lines = [
         `Лог-канал: ${settings.logChannelId ? `<#${settings.logChannelId}>` : 'не задан'}`,
+        `Канал жалоб: ${settings.reportChannelId ? `<#${settings.reportChannelId}>` : 'не задан (используется лог-канал)'}`,
         `DM-уведомления: ${settings.dmOnPunishment ? 'включены' : 'выключены'}`,
         `Immunity-роли: ${
           settings.immunityRoleIds.length
@@ -104,9 +123,9 @@ module.exports = {
             : 'нет'
         }`,
       ];
-      return interaction.reply({ embeds: [infoEmbed(lines.join('\n'))], ephemeral: true });
+      return interaction.reply({ embeds: [infoEmbed(lines.join('\n'))], flags: MessageFlags.Ephemeral });
     }
 
-    return interaction.reply({ embeds: [buildErrorEmbed('Неизвестная подкоманда.')], ephemeral: true });
+    return interaction.reply({ embeds: [buildErrorEmbed('Неизвестная подкоманда.')], flags: MessageFlags.Ephemeral });
   },
 };

@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { checkBotPermissions, checkSelfTarget } = require('../../systems/moderation/permissions');
 const { checkHierarchy } = require('../../systems/moderation/hierarchy');
@@ -17,7 +17,7 @@ module.exports = {
     .addUserOption((opt) =>
       opt.setName('пользователь').setDescription('Кого кикнуть').setRequired(true))
     .addStringOption((opt) =>
-      opt.setName('причина').setDescription('Причина кика').setRequired(false)),
+      opt.setName('причина').setDescription('Причина кика').setMaxLength(500).setRequired(false)),
 
   async execute(interaction) {
     const target = interaction.options.getUser('пользователь');
@@ -27,7 +27,7 @@ module.exports = {
     if (!selfCheck.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Нельзя применить это действие к себе или боту.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -35,7 +35,7 @@ module.exports = {
     if (!perms.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У бота недостаточно прав для кика.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -43,7 +43,7 @@ module.exports = {
     if (!targetMember) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Пользователь не найден на сервере.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -56,14 +56,14 @@ module.exports = {
     if (!hierarchy.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Недостаточно прав по иерархии ролей для этого действия.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
     if (await hasImmunity(interaction.guild.id, targetMember)) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У этого пользователя иммунитет к наказаниям.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -76,7 +76,7 @@ module.exports = {
       console.error('[kick] Ошибка:', err);
       return interaction.reply({
         embeds: [buildErrorEmbed('Не удалось кикнуть — ошибка Discord API.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 

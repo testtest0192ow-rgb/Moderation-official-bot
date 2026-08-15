@@ -4,7 +4,7 @@ const mongoose = require('mongoose');
 const { generateInfractionId } = require('../../utils/ids');
 
 /**
- * Единая коллекция инфракшенов. Все типы наказаний (mute, vmute, smute,
+ * Единая коллекция инфракшенов. Все типы наказаний (mute, vmute,
  * warn, ban, kick, nick, role) лежат тут же с полем `type` —
  * так делают топовые боты (Dyno/Wick), это удобнее для history/audit,
  * чем 8 разных коллекций.
@@ -24,17 +24,16 @@ const infractionSchema = new mongoose.Schema(
       type: String,
       required: true,
       enum: [
-        'mute', 'vmute', 'smute',
+        'mute', 'vmute',
         'warn', 'warnRole', 'ban', 'kick', 'softban', 'massban',
-        'nick', 'roleAdd', 'roleRemove', 'clear',
-        'lockdown', 'unlock', 'slowmode', 'note',
+        'nick', 'roleAdd', 'roleRemove', 'note',
       ],
       index: true,
     },
 
     reason:   { type: String, default: 'Причина не указана' },
 
-    // Для временных наказаний (mute/vmute/smute/ban)
+    // Для временных наказаний (mute/vmute/ban)
     durationMs: { type: Number, default: null },
     expiresAt:  { type: Date, default: null, index: true },
 

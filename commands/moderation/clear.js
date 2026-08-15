@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { checkBotPermissions } = require('../../systems/moderation/permissions');
 
@@ -21,7 +21,7 @@ module.exports = {
     if (amount < 1 || amount > 100) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Количество должно быть от 1 до 100.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -29,11 +29,11 @@ module.exports = {
     if (!perms.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У бота недостаточно прав для удаления сообщений.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     const messages = await interaction.channel.messages.fetch({ limit: 100 });
     const filtered = target

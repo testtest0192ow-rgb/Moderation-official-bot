@@ -1,15 +1,16 @@
 'use strict';
 
-const {
-  SlashCommandBuilder,
+const { SlashCommandBuilder,
   PermissionFlagsBits,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  MessageFlags,
 } = require('discord.js');
 const { buildConfirmEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { checkBotPermissions, checkSelfTarget } = require('../../systems/moderation/permissions');
 const { checkHierarchy } = require('../../systems/moderation/hierarchy');
+const { hasImmunity } = require('../../systems/moderation/immunity');
 const { createPending } = require('../../systems/moderation/pending-actions');
 
 module.exports = {
@@ -20,7 +21,7 @@ module.exports = {
     .addUserOption((opt) =>
       opt.setName('пользователь').setDescription('Кого забанить').setRequired(true))
     .addStringOption((opt) =>
-      opt.setName('причина').setDescription('Причина бана').setRequired(false))
+      opt.setName('причина').setDescription('Причина бана').setMaxLength(500).setRequired(false))
     .addIntegerOption((opt) =>
       opt.setName('удалить_сообщения').setDescription('Удалить сообщения за N дней (0-7)').setRequired(false)),
 
@@ -33,7 +34,7 @@ module.exports = {
     if (!selfCheck.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Нельзя применить это действие к себе или боту.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -41,7 +42,7 @@ module.exports = {
     if (!perms.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У бота недостаточно прав для бана.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -56,7 +57,14 @@ module.exports = {
       if (!hierarchy.ok) {
         return interaction.reply({
           embeds: [buildErrorEmbed('Недостаточно прав по иерархии ролей для этого действия.')],
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
+        });
+      }
+
+      if (await hasImmunity(interaction.guild.id, targetMember)) {
+        return interaction.reply({
+          embeds: [buildErrorEmbed('У этого пользователя иммунитет к наказаниям.')],
+          flags: MessageFlags.Ephemeral,
         });
       }
     }

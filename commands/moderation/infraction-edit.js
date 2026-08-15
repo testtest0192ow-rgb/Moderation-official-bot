@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { logAction } = require('../../systems/moderation/logger');
 const { getById, updateReason } = require('../../database/moderation/infractions');
@@ -13,7 +13,7 @@ module.exports = {
     .addStringOption((opt) =>
       opt.setName('id').setDescription('ID инфракшена').setRequired(true))
     .addStringOption((opt) =>
-      opt.setName('причина').setDescription('Новая причина').setRequired(true)),
+      opt.setName('причина').setDescription('Новая причина').setMaxLength(500).setRequired(true)),
 
   async execute(interaction) {
     const infractionId = interaction.options.getString('id');
@@ -23,7 +23,7 @@ module.exports = {
     if (!infraction || infraction.guildId !== interaction.guild.id) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Инфракшен с таким ID не найден.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -42,6 +42,6 @@ module.exports = {
     });
 
     await logAction(interaction.guild, embed);
-    return interaction.reply({ embeds: [embed], ephemeral: true });
+    return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
   },
 };

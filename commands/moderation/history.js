@@ -1,12 +1,12 @@
 'use strict';
 
-const {
-  SlashCommandBuilder,
+const { SlashCommandBuilder,
   PermissionFlagsBits,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
   StringSelectMenuBuilder,
+  MessageFlags,
 } = require('discord.js');
 const { buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { renderHistoryPage } = require('../../systems/moderation/history-system');
@@ -32,7 +32,7 @@ module.exports = {
     if (!embed) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У этого пользователя нет истории наказаний.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -55,7 +55,8 @@ module.exports = {
         .setPlaceholder('Фильтр по типу')
         .addOptions([
           { label: 'Все', value: 'all' },
-          { label: 'Муты', value: 'mute' },
+          { label: 'Текстовые муты', value: 'mute' },
+          { label: 'Голосовые муты', value: 'vmute' },
           { label: 'Предупреждения', value: 'warn' },
           { label: 'Баны', value: 'ban' },
           { label: 'Кики', value: 'kick' },

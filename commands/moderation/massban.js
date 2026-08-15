@@ -1,8 +1,9 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { checkBotPermissions } = require('../../systems/moderation/permissions');
+const { hasImmunity } = require('../../systems/moderation/immunity');
 const { logAction } = require('../../systems/moderation/logger');
 const { createInfraction } = require('../../database/moderation/infractions');
 
@@ -20,7 +21,7 @@ module.exports = {
         .setRequired(true)
     )
     .addStringOption((opt) =>
-      opt.setName('причина').setDescription('Причина').setRequired(false)),
+      opt.setName('причина').setDescription('Причина').setMaxLength(500).setRequired(false)),
 
   async execute(interaction) {
     const raw = interaction.options.getString('id-список');
@@ -31,14 +32,14 @@ module.exports = {
     if (!ids.length) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Не найдено ни одного корректного ID.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
     if (ids.length > MAX_TARGETS) {
       return interaction.reply({
         embeds: [buildErrorEmbed(`Максимум ${MAX_TARGETS} ID за раз.`)],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -46,7 +47,7 @@ module.exports = {
     if (!perms.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У бота недостаточно прав для бана.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -54,9 +55,16 @@ module.exports = {
 
     let success = 0;
     let failed = 0;
+    let skipped = 0;
 
     for (const id of ids) {
       try {
+        const existingMember = await interaction.guild.members.fetch(id).catch(() => null);
+        if (existingMember && (await hasImmunity(interaction.guild.id, existingMember))) {
+          skipped++;
+          continue;
+        }
+
         await interaction.guild.members.ban(id, { reason });
         await createInfraction({
           guildId: interaction.guild.id,
@@ -70,6 +78,10 @@ module.exports = {
       } catch {
         failed++;
       }
+
+      // Небольшая пауза между банами — Discord режет по rate limit
+      // при частых запросах ban подряд, особенно на больших списках.
+      await new Promise((resolve) => setTimeout(resolve, 300));
     }
 
     const embed = buildModerationEmbed({
@@ -78,6 +90,7 @@ module.exports = {
       reason,
       extra: [
         { label: 'Забанено', value: String(success) },
+        { label: 'Пропущено (иммунитет)', value: String(skipped) },
         { label: 'Ошибок', value: String(failed) },
       ],
     });

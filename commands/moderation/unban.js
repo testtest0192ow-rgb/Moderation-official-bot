@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { checkBotPermissions } = require('../../systems/moderation/permissions');
 const { logAction } = require('../../systems/moderation/logger');
@@ -20,7 +20,7 @@ module.exports = {
     if (!/^\d{17,20}$/.test(userId)) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Некорректный ID пользователя.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -28,7 +28,7 @@ module.exports = {
     if (!perms.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У бота недостаточно прав для разбана.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -36,7 +36,7 @@ module.exports = {
     if (!banEntry) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Этот пользователь не забанен на сервере.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -46,15 +46,15 @@ module.exports = {
       console.error('[unban] Ошибка:', err);
       return interaction.reply({
         embeds: [buildErrorEmbed('Не удалось разбанить — ошибка Discord API.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
-    // Закрываем последний активный ban-инфракшен в БД, если он есть
+    // Закрываем последний активный ban/massban-инфракшен в БД, если он есть
     const activeBan = await Infraction.findOne({
       guildId: interaction.guild.id,
       userId,
-      type: 'ban',
+      type: { $in: ['ban', 'massban'] },
       active: true,
     }).sort({ createdAt: -1 });
 

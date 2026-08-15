@@ -12,12 +12,12 @@ const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers,
-    GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.GuildBans, // устарело в новых версиях discord.js — см. примечание в README
-    GatewayIntentBits.MessageContent,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent, // нужен антилинку — читает текст сообщений на скам-ссылки
   ],
-  partials: [Partials.GuildMember, Partials.User, Partials.Message],
+  partials: [Partials.GuildMember, Partials.User],
 });
 
 client.commands = new Collection();

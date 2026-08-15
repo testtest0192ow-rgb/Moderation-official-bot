@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { checkBotPermissions } = require('../../systems/moderation/permissions');
 const { checkHierarchy } = require('../../systems/moderation/hierarchy');
@@ -22,7 +22,7 @@ module.exports = {
     if (!perms.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У бота недостаточно прав для сброса ника.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -30,7 +30,7 @@ module.exports = {
     if (!targetMember) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Пользователь не найден на сервере.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -43,14 +43,14 @@ module.exports = {
     if (!hierarchy.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Недостаточно прав по иерархии ролей для этого действия.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
     if (!targetMember.nickname) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У этого пользователя нет кастомного никнейма.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -62,7 +62,7 @@ module.exports = {
       console.error('[nick-reset] Ошибка:', err);
       return interaction.reply({
         embeds: [buildErrorEmbed('Не удалось сбросить ник — ошибка Discord API.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 

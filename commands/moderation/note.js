@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { createInfraction } = require('../../database/moderation/infractions');
 
@@ -12,7 +12,7 @@ module.exports = {
     .addUserOption((opt) =>
       opt.setName('пользователь').setDescription('О ком заметка').setRequired(true))
     .addStringOption((opt) =>
-      opt.setName('текст').setDescription('Текст заметки').setRequired(true)),
+      opt.setName('текст').setDescription('Текст заметки').setMaxLength(1000).setRequired(true)),
 
   async execute(interaction) {
     const target = interaction.options.getUser('пользователь');
@@ -21,7 +21,7 @@ module.exports = {
     if (text.length > 1000) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Заметка слишком длинная (максимум 1000 символов).')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -42,6 +42,6 @@ module.exports = {
       infractionId: infraction.infractionId,
     });
 
-    return interaction.reply({ embeds: [embed], ephemeral: true });
+    return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
   },
 };

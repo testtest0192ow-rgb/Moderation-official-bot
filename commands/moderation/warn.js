@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { checkSelfTarget } = require('../../systems/moderation/permissions');
 const { checkHierarchy } = require('../../systems/moderation/hierarchy');
@@ -18,7 +18,7 @@ module.exports = {
     .addUserOption((opt) =>
       opt.setName('пользователь').setDescription('Кому выдать варн').setRequired(true))
     .addStringOption((opt) =>
-      opt.setName('причина').setDescription('Причина предупреждения').setRequired(true)),
+      opt.setName('причина').setDescription('Причина предупреждения').setMaxLength(500).setRequired(true)),
 
   async execute(interaction) {
     const target = interaction.options.getUser('пользователь');
@@ -28,7 +28,7 @@ module.exports = {
     if (!selfCheck.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Нельзя применить это действие к себе или боту.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -36,7 +36,7 @@ module.exports = {
     if (!targetMember) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Пользователь не найден на сервере.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -49,14 +49,14 @@ module.exports = {
     if (!hierarchy.ok) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Недостаточно прав по иерархии ролей для этого действия.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
     if (await hasImmunity(interaction.guild.id, targetMember)) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У этого пользователя иммунитет к наказаниям.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 

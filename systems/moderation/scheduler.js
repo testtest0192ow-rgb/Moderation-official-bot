@@ -104,8 +104,6 @@ async function revokeInfraction(client, infraction) {
       const member = await guild.members.fetch(infraction.userId).catch(() => null);
       if (member) await removeWarnRole(member);
     }
-
-    // smute — только флаг в БД, в Discord ничего снимать не нужно
   } catch (err) {
     console.error(`[scheduler] Ошибка снятия наказания ${infraction.infractionId}:`, err);
   }

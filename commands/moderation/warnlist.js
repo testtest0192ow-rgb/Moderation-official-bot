@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, MessageFlags } = require('discord.js');
 const config = require('../../config/moderation');
 const { buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { getActiveWarns } = require('../../database/moderation/warns');
@@ -22,7 +22,7 @@ module.exports = {
     if (!warns.length) {
       return interaction.reply({
         embeds: [buildErrorEmbed('У этого пользователя нет активных предупреждений.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 

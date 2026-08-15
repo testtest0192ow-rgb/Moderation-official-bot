@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { logAction } = require('../../systems/moderation/logger');
 const { getById, getActive, revoke } = require('../../database/moderation/infractions');
@@ -23,14 +23,14 @@ module.exports = {
     if (!infraction || infraction.type !== 'warn' || infraction.guildId !== interaction.guild.id) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Предупреждение с таким ID не найдено.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
     if (!infraction.active) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Это предупреждение уже снято.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 

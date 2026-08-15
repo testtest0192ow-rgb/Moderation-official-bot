@@ -3,7 +3,7 @@
 /**
  * Тонкая обёртка над infractions.js для type='mute'.
  * По этому же шаблону делаешь warns.js, bans.js, voice-mutes.js,
- * shadow-mutes.js, nicknames.js — просто меняешь TYPE и добавляешь
+ * nicknames.js — просто меняешь TYPE и добавляешь
  * специфичные поля в meta при вызове createInfraction.
  */
 const {

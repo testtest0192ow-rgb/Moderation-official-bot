@@ -1,9 +1,8 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { logAction } = require('../../systems/moderation/logger');
-const { createInfraction } = require('../../database/moderation/infractions');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -11,7 +10,7 @@ module.exports = {
     .setDescription('Заблокировать канал (запретить писать @everyone)')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
     .addStringOption((opt) =>
-      opt.setName('причина').setDescription('Причина блокировки').setRequired(false)),
+      opt.setName('причина').setDescription('Причина блокировки').setMaxLength(500).setRequired(false)),
 
   async execute(interaction) {
     const reason = interaction.options.getString('причина') ?? 'Причина не указана';
@@ -22,7 +21,7 @@ module.exports = {
     if (current?.deny.has(PermissionFlagsBits.SendMessages)) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Этот канал уже заблокирован.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -32,24 +31,14 @@ module.exports = {
       console.error('[lockdown] Ошибка:', err);
       return interaction.reply({
         embeds: [buildErrorEmbed('Не удалось заблокировать канал — ошибка Discord API.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
-
-    const infraction = await createInfraction({
-      guildId: interaction.guild.id,
-      userId: interaction.client.user.id, // канал, не пользователь — но поле обязательно
-      moderatorId: interaction.user.id,
-      reason,
-      type: 'lockdown',
-      meta: { channelId: channel.id },
-    });
 
     const embed = buildModerationEmbed({
       action: 'lockdown',
       moderator: interaction.user,
       reason,
-      infractionId: infraction.infractionId,
       extra: [{ label: 'Канал', value: `${channel}` }],
     });
 

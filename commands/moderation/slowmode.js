@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { buildModerationEmbed, buildErrorEmbed } = require('../../systems/moderation/embed-builder');
 const { logAction } = require('../../systems/moderation/logger');
 
@@ -24,7 +24,7 @@ module.exports = {
     if (seconds < 0 || seconds > MAX_SLOWMODE) {
       return interaction.reply({
         embeds: [buildErrorEmbed('Значение должно быть от 0 до 21600 секунд.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -34,7 +34,7 @@ module.exports = {
       console.error('[slowmode] Ошибка:', err);
       return interaction.reply({
         embeds: [buildErrorEmbed('Не удалось изменить медленный режим — ошибка Discord API.')],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 

@@ -13,7 +13,7 @@ async function findOrCreateRole(guild, { name, color }) {
 
   role = await guild.roles.create({
     name,
-    color,
+    colors: { primaryColor: color },
     reason: `Автосоздание системной роли модерации: ${name}`,
     permissions: [], // без прав — ограничения накладывает native timeout / channel overwrites
   });

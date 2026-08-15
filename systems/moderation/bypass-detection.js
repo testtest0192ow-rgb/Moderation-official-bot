@@ -2,7 +2,6 @@
 
 const { getActiveMute } = require('../../database/moderation/mutes');
 const { getActiveVoiceMute } = require('../../database/moderation/voice-mutes');
-const { getActiveShadowMute } = require('../../database/moderation/shadow-mutes');
 const { applyMuteRole } = require('./role-manager');
 
 /**
@@ -40,25 +39,7 @@ async function reapplyVoiceMuteOnConnect(oldState, newState) {
   }
 }
 
-/**
- * Shadow-мут: сообщение технически отправляется, но бот незаметно удаляет
- * его через короткую случайную задержку — пользователь не сразу понимает,
- * что его никто не видит (в этом и смысл "теневого" мута).
- */
-async function enforceShadowMute(message) {
-  if (message.author.bot) return;
-
-  const active = await getActiveShadowMute(message.guild.id, message.author.id);
-  if (!active) return;
-
-  const delay = 800 + Math.floor(Math.random() * 1200); // 0.8–2с, чтобы выглядело органично
-  setTimeout(() => {
-    message.delete().catch(() => null);
-  }, delay).unref();
-}
-
 module.exports = {
   reapplyMuteOnJoin,
   reapplyVoiceMuteOnConnect,
-  enforceShadowMute,
 };

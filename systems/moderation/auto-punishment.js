@@ -5,6 +5,7 @@ const { createMute } = require('../../database/moderation/mutes');
 const { createInfraction, getActive, revoke } = require('../../database/moderation/infractions');
 const { scheduleNew, clearScheduled } = require('./scheduler');
 const { applyMuteRole, applyWarnRole } = require('./role-manager');
+const { notifyUser } = require('./dm-notifier');
 
 /**
  * Вызывается после каждого нового варна.
@@ -62,9 +63,21 @@ async function applyAutoPunishment({ guild, member, strikesCount, moderatorId })
     });
 
     scheduleNew(guild.client, infraction);
+
+    await notifyUser({
+      guild,
+      user: member.user,
+      action: 'mute',
+      reason,
+      duration: step.duration,
+      infractionId: infraction.infractionId,
+    });
   }
 
   if (step.action === 'ban') {
+    // DM отправляем ДО бана — после бана у бота не останется общего сервера с юзером
+    await notifyUser({ guild, user: member.user, action: 'ban', reason });
+
     await guild.members.ban(member.id, { reason }).catch(() => null);
     await createInfraction({
       guildId: guild.id,

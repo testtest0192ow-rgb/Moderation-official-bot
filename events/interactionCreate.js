@@ -1,5 +1,6 @@
 'use strict';
 
+const { MessageFlags } = require('discord.js');
 const { buildErrorEmbed } = require('../systems/moderation/embed-builder');
 
 // Обработчики кнопок/меню, подключённые по префиксу customId.
@@ -35,7 +36,7 @@ module.exports = {
     } catch (err) {
       console.error('[interactionCreate] Необработанная ошибка:', err);
 
-      const errorReply = { embeds: [buildErrorEmbed('Произошла непредвиденная ошибка.')], ephemeral: true };
+      const errorReply = { embeds: [buildErrorEmbed('Произошла непредвиденная ошибка.')], flags: MessageFlags.Ephemeral };
 
       if (interaction.replied || interaction.deferred) {
         await interaction.followUp(errorReply).catch(() => null);
